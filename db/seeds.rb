@@ -7,3 +7,29 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+require "open-uri"
+require "json"
+
+puts "Nuking database...💥"
+Bookmark.destroy_all
+Movie.destroy_all
+List.destroy_all
+
+puts "Fetching top rated movies from TMDB..."
+url = "https://tmdb.lewagon.com/movie/top_rated"
+
+# fetch first page with 20 movies
+movies_serialized = URI.open(url).read
+movies = JSON.parse(movies_serialized)["results"]
+
+movies.each do |movie|
+  Movie.create!(
+    title: movie["title"],
+    overview: movie["overview"],
+    poster_url: "https://image.tmdb.org/t/p/original#{movie["poster_path"]}",
+    rating: movie["vote_average"]
+  )
+  puts "Created #{movie["title"]}!"
+end
+
+puts "Done! Seeded #{Movie.count} million movies. 🚀"
